@@ -1,0 +1,19 @@
+{
+  "name": "artex-sec-guard",
+  "displayName": "ARTEX Security Guard",
+  "description": "Safe-by-default local security audit assistant (Go, Next.js, Python, Bash, AI/LLM) with beginner-friendly EN/ID remediation and /audit-now.",
+  "version": "0.8.2",
+  "disabled": true,
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "KepomPong2816",
+    "url": "https://github.com/KepomPong2816"
+  },
+  "homepage": "https://github.com/KepomPong2816/ARTEX-plugin-agy",
+  "repository": "https://github.com/KepomPong2816/ARTEX-plugin-agy",
+  "suggestedPrompts": [
+    "/audit-now — run a safe pre-release security check on my project",
+    "Inspect HTTP headers, CORS, cookies, and auth on my localhost app",
+    "Open the ARTEX Security Guard dashboard to triage findings"
+  ]
+}

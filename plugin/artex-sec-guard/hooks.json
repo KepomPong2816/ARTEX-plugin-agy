@@ -1,0 +1,48 @@
+{
+  "artex-safety-hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|view_file|view_file_outline|view_code_item|grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${PLUGIN_ROOT}\\bin\\artex-sec-mcp.exe\" hook pre-read",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${PLUGIN_ROOT}\\bin\\artex-sec-mcp.exe\" hook pre-cmd",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "(?:.*artex_sec_(?:inspect_http|audit_domain)|call_mcp_tool)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${PLUGIN_ROOT}\\bin\\artex-sec-mcp.exe\" hook pre-active",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "(?:.*artex_sec_.*|call_mcp_tool)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${PLUGIN_ROOT}\\bin\\artex-sec-mcp.exe\" hook post-log",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

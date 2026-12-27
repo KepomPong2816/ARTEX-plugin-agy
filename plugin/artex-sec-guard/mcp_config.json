@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mcp": {
+      "command": "${PLUGIN_ROOT}\\bin\\artex-sec-mcp.exe",
+      "args": ["serve", "--data-dir", "${PLUGIN_DATA}"]
+    }
+  }
+}

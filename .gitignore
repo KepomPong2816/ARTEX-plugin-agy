@@ -1,0 +1,44 @@
+# Security audit reports (contain application vulnerability findings)
+docs/security-reports/
+
+# Local test account credentials file (Skill 6)
+.artex-sec-test-creds*
+
+# Secret environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Build binaries & test artifacts
+plugin/artex-sec-guard/bin/
+mcp/bin/
+dist/
+*.old.*
+*.test
+*.out
+coverage.*
+
+# Local logs
+*.log
+*.jsonl
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Isolated local Phase 4 dummy lab app (contains intentional dummy flaws & fake secret history)
+dummy-lab/
+
+# MCP App UI build dependencies
+mcp-app/node_modules/
+
+# Private core paths (never commit to public repo)
+mcp/
+mcp-app/
+docs/
+scripts/build-exe.ps1
+scripts/build.sh
+scripts/verify-phase4.ps1
+.github/
