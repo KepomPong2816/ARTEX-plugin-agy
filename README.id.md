@@ -31,15 +31,13 @@ Asisten audit keamanan aplikasi **safe-by-default** dan ramah pemula khusus untu
    - Output dwibahasa lewat flag `--lang en|id` (Inggris sebagai bawaan).
    - Tidak membutuhkan API key AI untuk membaca laporan dan panduan perbaikan.
 4. **Tanpa Dependensi Eksternal Go**
-   - `mcp/go.mod` memakai **100% Go stdlib** (`Go 1.27.5+`).
+   - Dibangun dengan **100% pure Go stdlib** (`Go 1.27.5+`) tanpa dependensi Go pihak ketiga.
 
 ---
 
-## Cara 1 — Instalasi Cepat dari GitHub Releases (Direkomendasikan)
+## Instalasi Cepat dari GitHub Releases
 
-Cocok untuk pengguna yang ingin langsung memakai **`artex-sec`** atau plugin **Antigravity** tanpa menginstal Go atau Node.js.
-
-Buka halaman **[Releases](https://github.com/KepomPong2816/ARTEX-plugin-agy/releases)** dan unduh file sesuai OS Anda:
+Unduh binary **`artex-sec`** dan arsip plugin **`artex-sec-guard`** siap pakai langsung dari halaman **[Releases](https://github.com/KepomPong2816/ARTEX-plugin-agy/releases)** — tanpa perlu menginstal Go atau Node.js.
 
 | Platform | Binary Mandiri | Arsip Plugin |
 | :--- | :--- | :--- |
@@ -83,57 +81,6 @@ Di Antigravity, buka tab **Plugins** -> aktifkan **`artex-sec-guard`** -> klik *
 
 ---
 
-## Cara 2 — Build & Pasang dari Source Code
-
-### Prasyarat
-- **Git** (`2.42+` disarankan — repositori ini memakai format hash **`sha256`**)
-- **Go `1.27.5+`**
-- **Node.js `22+`** *(opsional — hanya diperlukan jika Anda mengubah kode UI di `mcp-app/src/`)*
-
-### Windows (PowerShell)
-```powershell
-git clone https://github.com/KepomPong2816/ARTEX-plugin-agy.git
-Set-Location ARTEX-plugin-agy
-
-# (Opsional) Build ulang bundle UI tunggal MCP App
-Set-Location mcp-app
-npm ci
-npm run typecheck
-npm run build
-Set-Location ..
-
-# Jalankan go vet + go test dan bangun dist\artex-sec.exe
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-exe.ps1
-
-# Bangun server MCP & cek anggaran token
-Set-Location mcp
-go build -trimpath -ldflags="-s -w" -o ..\plugin\artex-sec-guard\bin\artex-sec-mcp.exe .\cmd\artex-sec-mcp
-..\plugin\artex-sec-guard\bin\artex-sec-mcp.exe check-budget --plugin-dir ..\plugin\artex-sec-guard --format text
-Set-Location ..
-
-# Pasang otomatis ke plugin global Antigravity (otomatis resolve ${PLUGIN_ROOT})
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-global.ps1
-```
-
-### Linux & macOS (bash)
-```bash
-git clone https://github.com/KepomPong2816/ARTEX-plugin-agy.git
-cd ARTEX-plugin-agy
-
-# (Opsional) Build ulang bundle UI tunggal MCP App
-(cd mcp-app && npm ci && npm run typecheck && npm run build)
-
-# Jalankan go vet + go test, bangun dist/artex-sec & plugin/artex-sec-guard/bin/artex-sec-mcp, serta cek budget
-bash scripts/build.sh
-
-# Pasang ke $HOME/.gemini/config/plugins/artex-sec-guard (menyesuaikan path Unix)
-bash scripts/install-global.sh
-```
-
-Setelah selesai, buka tab **Plugins** -> aktifkan **`artex-sec-guard`** -> klik **Restart** pada server `artex-sec-guard_mcp`.
-
----
-
 ## Scanner Open-Source Opsional
 
 Tanpa scanner eksternal pun, **aturan statis bawaan Go sudah langsung berjalan offline**. Untuk deteksi lebih lengkap, pasang scanner opsional berikut lalu cek statusnya di panel **Scanner Health** dashboard:
@@ -142,34 +89,37 @@ Tanpa scanner eksternal pun, **aturan statis bawaan Go sudah langsung berjalan o
 | :--- | :--- | :--- | :--- |
 | **`gitleaks`** | Cek kunci rahasia di file & riwayat Git | `winget install Gitleaks.Gitleaks` | `brew install gitleaks` |
 | **`osv-scanner`** | Cek CVE lintas-bahasa (Go, npm, Python) | `winget install Google.OSVScanner` | `brew install osv-scanner` |
-| **`govulncheck`** | Cek CVE akurat khusus Go | `go install golang.org/x/vuln/cmd/govulncheck@v1.1.4` | `go install golang.org/x/vuln/cmd/govulncheck@v1.1.4` |
+| **`govulncheck`** | Cek CVE akurat khusus Go | `go install golang.org/x/vuln/cmd/govulncheck@v1.11.0` | `go install golang.org/x/vuln/cmd/govulncheck@v1.11.0` |
 | **`gosec`** | Audit kode statis Go | `go install github.com/securego/gosec/v2/cmd/gosec@latest` | `go install github.com/securego/gosec/v2/cmd/gosec@latest` |
 | **`bandit`** | Audit kode statis Python | `python -m pip install --user bandit` | `python3 -m pip install --user bandit` |
 | **`shellcheck`** | Audit script Bash (`.sh`) | `winget install koalaman.shellcheck` | `brew install shellcheck` / `apt install shellcheck` |
 
 Cek scanner yang sudah terdeteksi:
 ```bash
-# Windows: .\dist\artex-sec.exe check-env
-./dist/artex-sec check-env
+# Windows: .\artex-sec-windows-amd64.exe check-env
+# Linux/macOS (sesuaikan nama binary dengan OS/arsitektur Anda):
+./artex-sec-linux-amd64 check-env
 ```
 
 ---
 
 ## Penggunaan Cepat (CLI)
 
+*(Ganti `./artex-sec-linux-amd64` dengan `.\artex-sec-windows-amd64.exe` di Windows, `./artex-sec-darwin-arm64` di Apple Silicon, atau `./artex-sec-darwin-amd64` di Intel macOS.)*
+
 ```bash
 # Audit folder offline + simpan laporan Markdown tersensor (Bahasa Indonesia)
-./dist/artex-sec audit --dir "/path/to/my-app" --lang id --save-report --chat-summary
+./artex-sec-linux-amd64 audit --dir "/path/to/my-app" --lang id --save-report --chat-summary
 
 # Audit yang sama dalam Bahasa Inggris (default)
-./dist/artex-sec audit --dir "/path/to/my-app" --lang en --save-report --chat-summary
+./artex-sec-linux-amd64 audit --dir "/path/to/my-app" --lang en --save-report --chat-summary
 
 # Audit HTTPS domain pribadi (wajib bukti kepemilikan /.well-known/artex-sec-verify.txt)
-./dist/artex-sec domain-challenge --domain staging.example.com
-./dist/artex-sec domain-audit --domain staging.example.com --paths "/login,/up" --confirm-owner --confirm-file --confirm-readonly
+./artex-sec-linux-amd64 domain-challenge --domain staging.example.com
+./artex-sec-linux-amd64 domain-audit --domain staging.example.com --paths "/login,/up" --confirm-owner --confirm-file --confirm-readonly
 
 # Sandbox Docker opsional (otomatis fallback rapi bila Docker belum terpasang)
-./dist/artex-sec sandbox-scan --tool semgrep --dir "/path/to/my-app"
+./artex-sec-linux-amd64 sandbox-scan --tool semgrep --dir "/path/to/my-app"
 ```
 
 > **Penting:** Selalu masukkan `docs/security-reports/` ke file `.gitignore` project target Anda sebelum commit.
@@ -194,31 +144,26 @@ Cek scanner yang sudah terdeteksi:
   - Windows: `%LOCALAPPDATA%\artex-sec-guard`
   - Linux: `$XDG_CACHE_HOME/artex-sec-guard` (default `~/.cache/artex-sec-guard`)
   - macOS: `~/Library/Caches/artex-sec-guard`
-- **Server MCP gagal jalan:** Pastikan `mcp_config.json` dan `hooks.json` di `~/.gemini/config/plugins/artex-sec-guard/` memakai path absolut, bukan `${PLUGIN_ROOT}` (`install-global.ps1` / `install-global.sh` melakukannya secara otomatis).
-- **Akses ditolak saat memperbarui `artex-sec-mcp.exe` (Windows):** Windows mengunci `.exe` yang sedang aktif. `scripts\install-global.ps1` otomatis memindahkan file lama ke `artex-sec-mcp.exe.old.<timestamp>-<PID>` dan membersihkan file `.old.*` yang sudah tidak terkunci secara berkala.
+- **Server MCP gagal jalan:** Pastikan `mcp_config.json` dan `hooks.json` di `~/.gemini/config/plugins/artex-sec-guard/` memakai path absolut, bukan `${PLUGIN_ROOT}` (`install.ps1` / `scripts\install-global.ps1` atau `install.sh` / `scripts/install-global.sh` melakukannya secara otomatis).
+- **Akses ditolak saat memperbarui `artex-sec-mcp.exe` (Windows):** Windows mengunci `.exe` yang sedang aktif. `install.ps1` (juga `scripts\install-global.ps1`) otomatis memindahkan file lama ke `artex-sec-mcp.exe.old.<timestamp>-<PID>` dan membersihkan file `.old.*` yang sudah tidak terkunci secara berkala.
 - **Scanner opsional belum terdeteksi:** Periksa panel **Scanner Health** di dashboard atau jalankan `artex-sec check-env`. Aturan statis bawaan Go tetap berjalan offline tanpa tool eksternal.
 - **Pemeriksaan URL/domain diblokir:** Pastikan bukan URL tunnel (`ngrok`, `trycloudflare`, `vercel.app`), IP privat/literal, atau port `5387`. Untuk domain HTTPS, pastikan `/.well-known/artex-sec-verify.txt` menyajikan token challenge yang persis sama.
 - **Peringatan anggaran token setelah mengedit file plugin:** Jalankan `artex-sec-mcp check-budget --plugin-dir ./plugin/artex-sec-guard --format text` untuk melihat pemakaian Pool 1 & Pool 2.
 
 ---
 
-## Struktur Repositori & Workflows
+## Isi Repositori Publik
+
+Repositori publik ini memuat **file distribusi plugin Antigravity, skrip instalasi, dokumentasi, dan lisensi**. Binary siap pakai `artex-sec` dan `artex-sec-mcp` diterbitkan di halaman **[Releases](https://github.com/KepomPong2816/ARTEX-plugin-agy/releases)**.
 
 ```text
-├── .github/actions/         # Reusable SHA-256 checkout composite action
-├── .github/workflows/       # CI (ci.yml) & rilis multi-OS tag v* (release.yml)
-├── docs/phase-1/            # Arsip dokumentasi arsitektur, PRD, guardrails & spesifikasi (01–16)
-├── mcp/                     # Mesin Go stdlib (artex-sec-mcp & artex-sec)
-├── mcp-app/                 # UI MCP App (@modelcontextprotocol/ext-apps + esbuild)
-├── plugin/artex-sec-guard/  # Paket plugin Antigravity (assets, rules, hooks, agents, skills)
-├── scripts/                 # build-exe.ps1, install-global.ps1, build.sh, install-global.sh, verify-phase4.ps1
-└── LICENSE                  # Lisensi MIT
+├── plugin/artex-sec-guard/      # Paket plugin Antigravity (assets, rules, hooks, agents, skills)
+├── scripts/install-global.ps1   # Installer global Windows (dibundel juga sebagai install.ps1)
+├── scripts/install-global.sh    # Installer global Linux/macOS (dibundel juga sebagai install.sh)
+├── README.md                    # Dokumentasi Bahasa Inggris
+├── README.id.md                 # Dokumentasi Bahasa Indonesia
+└── LICENSE                      # Lisensi MIT
 ```
-
-- **[`.github/workflows/ci.yml`](.github/workflows/ci.yml):** Validasi UI Node `22` (typecheck/build + diff check + anti-XSS), matriks Go lintas-OS (`ubuntu-latest`/`macos-latest` dengan `-race`, `windows-latest` dengan NTFS junction + `build-exe.ps1 -SkipTests` + `check-budget` + paritas versi), serta `govulncheck@v1.1.4`.
-- **[`.github/workflows/release.yml`](.github/workflows/release.yml):** Pemeriksaan paritas tag-vs-versi serta pengemasan rilis multi-OS (`windows/amd64`, `linux/amd64`, `darwin/arm64`, `darwin/amd64`) dengan `SHA256SUMS.txt` berformat nama datar huruf kecil LF UTF-8. Tag yang mengandung `-` (mis. `v0.8.2-beta.1`) otomatis diterbitkan sebagai *pre-release*.
-
-Lihat arsip indeks dokumentasi Fase 1 di [`docs/phase-1/README.md`](docs/phase-1/README.md).
 
 ---
 

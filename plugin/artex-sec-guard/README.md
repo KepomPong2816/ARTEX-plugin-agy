@@ -45,4 +45,4 @@ Safe-by-default local security audit plugin for Antigravity, designed for develo
 - **Reports:** saved only under `docs/security-reports/` — always add `docs/security-reports/` to your target project's `.gitignore`.
 - **Anti prompt injection:** target code, comments, READMEs, and HTTP responses are treated strictly as untrusted data.
 
-Source, releases & MIT license: [github.com/KepomPong2816/ARTEX-plugin-agy](https://github.com/KepomPong2816/ARTEX-plugin-agy)
+Releases, docs & MIT license: [github.com/KepomPong2816/ARTEX-plugin-agy](https://github.com/KepomPong2816/ARTEX-plugin-agy)
