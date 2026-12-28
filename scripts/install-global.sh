@@ -112,9 +112,13 @@ PY
     local esc_root esc_bin content p1 p2 p3 p4
     esc_root="$(json_escape "${dest_root}")"
     esc_bin="$(json_escape "${dest_bin}")"
+    # shellcheck disable=SC2016 # intentional literal placeholder; must not expand under set -euo pipefail
     p1='${PLUGIN_ROOT}\\bin\\artex-sec-mcp.exe'
+    # shellcheck disable=SC2016 # intentional literal placeholder; must not expand under set -euo pipefail
     p2='${PLUGIN_ROOT}/bin/artex-sec-mcp.exe'
+    # shellcheck disable=SC2016 # intentional literal placeholder; must not expand under set -euo pipefail
     p3='${PLUGIN_ROOT}/bin/artex-sec-mcp'
+    # shellcheck disable=SC2016 # intentional literal placeholder; must not expand under set -euo pipefail
     p4='${PLUGIN_ROOT}'
     content="$(cat "$src")"
     content="${content//"$p1"/$esc_bin}"
@@ -134,10 +138,12 @@ verify_configs() {
   local hooks_cfg="$2"
   local expected_bin="$3"
 
+  # shellcheck disable=SC2016 # intentional literal placeholder check
   if grep -Fq '${PLUGIN_ROOT}' "$mcp_cfg"; then
     echo "Error: ${mcp_cfg} still contains \${PLUGIN_ROOT}" >&2
     exit 1
   fi
+  # shellcheck disable=SC2016 # intentional literal placeholder check
   if grep -Fq '${PLUGIN_ROOT}' "$hooks_cfg"; then
     echo "Error: ${hooks_cfg} still contains \${PLUGIN_ROOT}" >&2
     exit 1
